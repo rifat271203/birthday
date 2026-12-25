@@ -45,7 +45,12 @@ export default function App() {
   const [typedCount, setTypedCount] = useState(0);
   const [outro, setOutro] = useState(false);
   const [showcase, setShowcase] = useState(false);
+  const [daisyVisible, setDaisyVisible] = useState(false);
+  const [noteVisible, setNoteVisible] = useState(false);
   const [muted, setMuted] = useState(false);
+  const stageRef = useRef(null);
+  const daisyRef = useRef(null);
+  const noteRef = useRef(null);
   const sheetRef = useRef(null);
   const viewportRef = useRef(null);
   const cueRefs = useRef([]);
@@ -114,10 +119,32 @@ export default function App() {
     return () => window.removeEventListener('keydown', onKey);
   }, [handleOpen]);
 
+  useEffect(() => {
+    if (!showcase) {
+      setDaisyVisible(false);
+      setNoteVisible(false);
+      return;
+    }
+    const root = stageRef.current;
+    const io = new IntersectionObserver(
+      (entries) => {
+        entries.forEach((entry) => {
+          if (!entry.isIntersecting) return;
+          if (entry.target === daisyRef.current) setDaisyVisible(true);
+          if (entry.target === noteRef.current) setNoteVisible(true);
+        });
+      },
+      { root, threshold: 0.2 }
+    );
+    if (daisyRef.current) io.observe(daisyRef.current);
+    if (noteRef.current) io.observe(noteRef.current);
+    return () => io.disconnect();
+  }, [showcase]);
+
   const opened = startTime !== null;
 
   return (
-    <main className="stage">
+    <main ref={stageRef} className={`stage ${showcase ? 'showcase-mode' : ''}`}>
       <section className="visual-pane">
         <div className={`intro-caption ${opened ? 'hidden' : ''}`}>
           {INTRO_TEXT.slice(0, typedCount)}
@@ -138,50 +165,63 @@ export default function App() {
           flower code borrowed from the internet. cringe, i know, but i managed it in 10 minutes.
         </div>
 
+        <div className={`scroll-hint ${showcase ? 'visible' : ''}`}>scroll down ↓</div>
+
         <div className={`open-hint ${opened ? 'hidden' : ''}`}>tap to untie &amp; open</div>
         <div className="visual-fade" />
       </section>
 
-      <section className={`code-pane ${showcase ? 'showing-letter' : ''}`}>
-        <div className="code-layer">
-          <div className="code-header">for.niyoti</div>
-          <div className="code-viewport" ref={viewportRef}>
-            <div className="code-sheet" ref={sheetRef}>
-              {CODE_LINES.map((line) => (
-                <div key={line.ln} className="code-line">
-                  <span className="code-ln">{line.ln}</span>
-                  <span>{tokenizeLine(line.text)}</span>
-                </div>
-              ))}
-              {CUE_LINES.map((_, i) => (
-                <div key={`cue-${i}`} className="code-line highlight">
-                  <span className="code-ln">{CODE_LINES.length + 2101 + i}</span>
-                  <span className="tok-cmt" ref={(el) => (cueRefs.current[i] = el)} />
-                </div>
-              ))}
+      {!showcase && (
+        <section className="code-pane">
+          <div className="code-layer">
+            <div className="code-header">for.niyoti</div>
+            <div className="code-viewport" ref={viewportRef}>
+              <div className="code-sheet" ref={sheetRef}>
+                {CODE_LINES.map((line) => (
+                  <div key={line.ln} className="code-line">
+                    <span className="code-ln">{line.ln}</span>
+                    <span>{tokenizeLine(line.text)}</span>
+                  </div>
+                ))}
+                {CUE_LINES.map((_, i) => (
+                  <div key={`cue-${i}`} className="code-line highlight">
+                    <span className="code-ln">{CODE_LINES.length + 2101 + i}</span>
+                    <span className="tok-cmt" ref={(el) => (cueRefs.current[i] = el)} />
+                  </div>
+                ))}
+              </div>
             </div>
           </div>
-        </div>
+        </section>
+      )}
 
-        <div className={`final-letter ${showcase ? 'visible' : ''}`}>
-          <div className="final-pair">
-            <img className="daisy-accent" src="/daisy.png" alt="" aria-hidden="true" />
-            <div className="photo-frame photo-frame-sm">
-              <img src="/niyoti2.png" alt="Niyoti Apu" />
+      {showcase && (
+        <>
+          <section ref={daisyRef} className={`daisy-section ${daisyVisible ? 'visible' : ''}`}>
+            <div className="daisy-stage">
+              <img className="daisy-hero" src="/daisy.png" alt="Daisy bouquet" />
             </div>
-          </div>
-          <div className="final-letter-card">
-            <div className="final-letter-tag">a birthday note</div>
-            <div className="final-letter-body">
-              {LETTER_LINES.map((line, i) => (
-                <p key={i} className={line.accent ? 'accent' : ''}>
-                  {line.text}
-                </p>
-              ))}
+            <div className="daisy-photo">
+              <div className="photo-frame">
+                <img src="/niyoti2.png" alt="Niyoti Apu" />
+              </div>
             </div>
-          </div>
-        </div>
-      </section>
+          </section>
+
+          <section ref={noteRef} className={`note-section ${noteVisible ? 'visible' : ''}`}>
+            <div className="final-letter-card">
+              <div className="final-letter-tag">a birthday note</div>
+              <div className="final-letter-body">
+                {LETTER_LINES.map((line, i) => (
+                  <p key={i} className={line.accent ? 'accent' : ''}>
+                    {line.text}
+                  </p>
+                ))}
+              </div>
+            </div>
+          </section>
+        </>
+      )}
 
       {opened && (
         <div className="controls">
@@ -192,7 +232,18 @@ export default function App() {
           >
             {muted ? 'Sound on' : 'Mute'}
           </button>
-          <button type="button" className="ctrl-btn" onClick={() => setStartTime(null)}>
+          <button
+            type="button"
+            className="ctrl-btn"
+            onClick={() => {
+              if (stageRef.current) stageRef.current.scrollTop = 0;
+              outroShown.current = false;
+              showcaseShown.current = false;
+              setOutro(false);
+              setShowcase(false);
+              setStartTime(null);
+            }}
+          >
             Replay
           </button>
         </div>
