@@ -131,6 +131,10 @@ export default function App() {
           </div>
         </div>
 
+        <div className={`rose-caption ${showcase ? 'visible' : ''}`}>
+          flower code borrowed from the internet. cringe, i know, but i managed it in 10 minutes.
+        </div>
+
         <div className={`open-hint ${opened ? 'hidden' : ''}`}>tap to untie &amp; open</div>
         <div className="visual-fade" />
       </section>

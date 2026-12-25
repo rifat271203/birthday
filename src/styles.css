@@ -313,6 +313,30 @@ body,
   background: rgba(34, 14, 20, 0.85);
 }
 
+/* Caption under the rose (appears with the showcase) */
+.rose-caption {
+  position: absolute;
+  top: 86%;
+  left: 30%;
+  transform: translate(-50%, 8px);
+  width: min(38vw, 360px);
+  text-align: center;
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 11px;
+  line-height: 1.6;
+  letter-spacing: 0.04em;
+  color: rgba(232, 226, 220, 0.5);
+  opacity: 0;
+  pointer-events: none;
+  z-index: 4;
+  transition: opacity 1.3s ease 0.6s, transform 1.3s ease 0.6s;
+}
+
+.rose-caption.visible {
+  opacity: 1;
+  transform: translate(-50%, 0);
+}
+
 /* Right-side portrait showcase (fades in 2s after rose forms) */
 .photo-showcase {
   position: absolute;
@@ -423,6 +447,14 @@ body,
   .photo-showcase {
     right: 14px;
     top: 54%;
+  }
+
+  .rose-caption {
+    left: 26%;
+    top: 84%;
+    width: 56vw;
+    font-size: 9.5px;
+    line-height: 1.5;
   }
 
   .photo-frame {
