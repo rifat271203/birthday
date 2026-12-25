@@ -174,6 +174,7 @@ export default function App() {
               ))}
             </div>
           </div>
+          <img className="daisy-accent" src="/daisy.png" alt="" aria-hidden="true" />
         </div>
       </section>
 
