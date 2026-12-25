@@ -627,16 +627,25 @@ body,
   }
 
   .daisy-section {
-    flex-direction: column;
+    flex-direction: row;
+    align-items: center;
     min-height: 86dvh;
-    gap: 24px;
-    padding: 36px 16px 44px;
+    gap: 10px;
+    padding: 36px 12px 44px;
+  }
+
+  .daisy-stage {
+    margin-bottom: 120px;
+  }
+
+  .daisy-photo {
+    margin-top: 120px;
   }
 
   .daisy-hero {
-    height: clamp(230px, 44vh, 340px);
-    width: clamp(160px, 56vw, 260px);
-    max-width: 72vw;
+    height: clamp(230px, 46vh, 340px);
+    width: 46vw;
+    max-width: 230px;
   }
 
   .note-section {
