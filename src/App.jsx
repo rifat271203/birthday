@@ -6,8 +6,8 @@ import { ambientAudio } from './sound';
 
 const INTRO_TEXT = 'coded a birthday letter in JavaScript.';
 const OUTRO_TEXT = 'happy 42nd birthday, niyoti apu.';
-const SCROLL_END = 11;
-const CUE_START = 11.4;
+const SCROLL_END = 14.3;
+const CUE_START = 14.7;
 
 function tokenizeLine(text) {
   if (!text) return ' ';

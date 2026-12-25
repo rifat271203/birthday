@@ -141,11 +141,11 @@ const T = {
   split: [0, 0.8],
   flap: [0.45, 1.15],
   rise: [1.15, 2.0],
-  type: [2.1, 5.9],
-  dissolve: 6.4,
+  type: [2.1, 6.2],
+  dissolve: 9.7,
   sweep: 1.1,
-  formed: 10.2,
-  shift: [12.2, 13.5],
+  formed: 13.5,
+  shift: [15.5, 16.8],
 };
 
 const GLYPHS = '#%@*+=:-.01';
@@ -371,12 +371,17 @@ function drawLetterText(ctx, g, t) {
   const total = LETTER_LINES.reduce((n, l) => n + l.text.length, 0);
   let chars = Math.floor(typeP * total);
   const maxLen = Math.max(...LETTER_LINES.map((l) => l.text.length));
-  const fs = Math.min((g.lw * 0.86) / (maxLen * 0.6), (g.lh * 0.8) / (LETTER_LINES.length * 1.75 + 1));
+  const visibleH = Math.max(20, g.top - g.letterTop);
+  const lineSpacing = 1.52;
+  const fs = Math.min(
+    (g.lw * 0.88) / (maxLen * 0.61),
+    (visibleH * 0.84) / ((LETTER_LINES.length - 1) * lineSpacing + 1.2)
+  );
   ctx.font = `${fs}px "JetBrains Mono", monospace`;
   ctx.textBaseline = 'middle';
-  const visibleH = g.top - g.letterTop;
-  const gap = fs * 1.75;
-  const startY = g.letterTop + visibleH / 2 - gap;
+  const gap = fs * lineSpacing;
+  const totalH = (LETTER_LINES.length - 1) * gap;
+  const startY = g.letterTop + (visibleH - totalH) / 2;
   let cursor = null;
   LETTER_LINES.forEach((line, i) => {
     const shown = line.text.slice(0, Math.max(0, chars));
