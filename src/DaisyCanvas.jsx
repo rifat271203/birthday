@@ -98,8 +98,11 @@ export default function DaisyCanvas({ active }) {
       if (active && img.complete && img.naturalWidth > 0) {
         if (!pts) pts = buildParticles();
         if (start === null) start = now;
-        const elapsed = (now - start) / 1000;
+        const rawElapsed = (now - start) / 1000;
         const time = now / 1000;
+        // Loop: 0..3.2s assemble & crossfade, 3.2..8.2s hold (5s), 8.2..8.9s fade out, then reload
+        const CYCLE = 8.9;
+        const elapsed = rawElapsed % CYCLE;
 
         const aspect = img.naturalWidth / img.naturalHeight;
         let dw = w;
@@ -111,11 +114,13 @@ export default function DaisyCanvas({ active }) {
         const ox = (w - dw) / 2;
         const oy = (h - dh) / 2;
 
-        // Crossfade from assembled particles to the crisp bouquet image
-        const solid = Math.max(0, Math.min(1, (elapsed - 2.3) / 0.9));
+        // Crossfade from assembled particles to the crisp bouquet image, then fade out at end of cycle
+        const solidIn = Math.max(0, Math.min(1, (elapsed - 2.3) / 0.9));
+        const fadeOut = elapsed > 8.2 ? Math.max(0, 1 - (elapsed - 8.2) / 0.7) : 1;
+        const solid = solidIn * fadeOut;
 
-        if (pts && solid < 1) {
-          ctx.globalAlpha = 1 - solid;
+        if (pts && solidIn < 1) {
+          ctx.globalAlpha = (1 - solidIn) * fadeOut;
           for (let i = 0; i < PARTICLE_COUNT; i++) {
             const local = (elapsed - pts.delay[i]) / pts.dur[i];
             if (local <= 0) continue;

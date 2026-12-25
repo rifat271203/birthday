@@ -162,10 +162,6 @@ export default function App() {
 
         <PetalBreeze active={showcase} />
 
-        <div className={`rose-caption ${showcase ? 'visible' : ''}`}>
-          flower code borrowed from the internet. cringe, i know, but i managed it in 10 minutes.
-        </div>
-
         <div className={`scroll-hint ${showcase ? 'visible' : ''}`}>scroll down ↓</div>
 
         <div className={`open-hint ${opened ? 'hidden' : ''}`}>tap to untie &amp; open</div>
@@ -175,7 +171,6 @@ export default function App() {
       {!showcase && (
         <section className="code-pane">
           <div className="code-layer">
-            <div className="code-header">for.niyoti</div>
             <div className="code-viewport" ref={viewportRef}>
               <div className="code-sheet" ref={sheetRef}>
                 {CODE_LINES.map((line) => (

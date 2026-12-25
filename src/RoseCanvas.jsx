@@ -563,7 +563,7 @@ export default function RoseCanvas({ startTime, onOpen, onTick }) {
       const mobile = w < 640;
       const baseR = Math.min(w * 0.3, h * 0.24);
       const R = baseR * (1 - shift * (mobile ? 0.16 : 0.08));
-      const targetCx = mobile ? w * 0.26 : w * 0.3;
+      const targetCx = mobile ? w * 0.26 : w * 0.37;
       const cx = w / 2 + (targetCx - w / 2) * shift;
       const baseY = h * (mobile ? 0.44 : 0.42);
       if (peony) {

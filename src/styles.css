@@ -460,7 +460,7 @@ body,
 .photo-showcase {
   position: absolute;
   top: 52%;
-  right: clamp(24px, 10vw, 140px);
+  right: clamp(24px, 19vw, 280px);
   transform: translateY(-50%) translateX(28px) scale(0.95);
   opacity: 0;
   pointer-events: none;
