@@ -1,5 +1,131 @@
 import React, { useEffect, useRef } from 'react';
-import { buildTargets } from './geometry';
+import { buildTargets, stemPoint, leafletShape } from './geometry';
+
+const PAL_LV = 40;
+const LIGHT = (() => {
+  const v = [-0.45, -0.7, -0.55];
+  const l = Math.hypot(...v);
+  return v.map((c) => c / l);
+})();
+
+function shadeNormal(a, b, c) {
+  const e1 = [b[0] - a[0], b[1] - a[1], b[2] - a[2]];
+  const e2 = [c[0] - a[0], c[1] - a[1], c[2] - a[2]];
+  const n = [e1[1] * e2[2] - e1[2] * e2[1], e1[2] * e2[0] - e1[0] * e2[2], e1[0] * e2[1] - e1[1] * e2[0]];
+  const l = Math.hypot(...n) || 1;
+  return Math.abs((n[0] * LIGHT[0] + n[1] * LIGHT[1] + n[2] * LIGHT[2]) / l);
+}
+
+function drawStemAndLeaves(ctx, proj, R, targets) {
+  ctx.lineCap = 'round';
+  ctx.lineJoin = 'round';
+
+  const stem = [];
+  for (let i = 0; i <= 30; i++) stem.push(proj(stemPoint(i / 30)));
+  const strokeStem = (width, color, dx) => {
+    ctx.strokeStyle = color;
+    ctx.lineWidth = width;
+    ctx.beginPath();
+    stem.forEach((p, i) => (i ? ctx.lineTo(p[0] + dx, p[1]) : ctx.moveTo(p[0] + dx, p[1])));
+    ctx.stroke();
+  };
+  const sw = Math.max(2.5, R * 0.05);
+  strokeStem(sw, '#123a1b', 0);
+  strokeStem(sw * 0.55, '#245c2c', -sw * 0.12);
+  strokeStem(sw * 0.18, 'rgba(140,190,120,0.45)', -sw * 0.28);
+
+  [0.22, 0.47, 0.7, 0.86].forEach((s, k) => {
+    const c = stemPoint(s);
+    const dir = k % 2 === 0 ? 1 : -1;
+    const a = proj([c[0], c[1] - 0.03, c[2]]);
+    const b = proj([c[0] + dir * 0.09, c[1] - 0.07, c[2]]);
+    const d = proj([c[0], c[1] + 0.03, c[2]]);
+    ctx.fillStyle = '#3d2a1a';
+    ctx.beginPath();
+    ctx.moveTo(a[0], a[1]);
+    ctx.lineTo(b[0], b[1]);
+    ctx.lineTo(d[0], d[1]);
+    ctx.closePath();
+    ctx.fill();
+  });
+
+  targets.petioles.forEach(([p0, p1]) => {
+    const a = proj(p0);
+    const b = proj(p1);
+    ctx.strokeStyle = '#1d4a24';
+    ctx.lineWidth = sw * 0.45;
+    ctx.beginPath();
+    ctx.moveTo(a[0], a[1]);
+    ctx.lineTo(b[0], b[1]);
+    ctx.stroke();
+  });
+
+  const leaves = targets.leaflets
+    .map((lf) => {
+      const at = (u, v) => {
+        const hw = lf.width * leafletShape(u);
+        const cup = v * v * hw * 0.35;
+        return [
+          lf.base[0] + lf.dir[0] * u * lf.len + lf.side[0] * v * hw,
+          lf.base[1] + lf.dir[1] * u * lf.len + lf.side[1] * v * hw + cup * 0.3,
+          lf.base[2] + lf.dir[2] * u * lf.len + lf.side[2] * v * hw - cup,
+        ];
+      };
+      const c = proj(at(0.5, 0));
+      return { lf, at, z: c[2] };
+    })
+    .sort((a, b) => b.z - a.z);
+
+  leaves.forEach(({ at }) => {
+    const p0 = proj(at(0, 0));
+    const pTip = proj(at(1, 0));
+    const diffuse = shadeNormal(p0, pTip, proj(at(0.5, 1)));
+    const L = 0.35 + 0.75 * diffuse;
+    const steps = 22;
+    ctx.beginPath();
+    for (let i = 0; i <= steps; i++) {
+      const p = proj(at(i / steps, 1));
+      i ? ctx.lineTo(p[0], p[1]) : ctx.moveTo(p[0], p[1]);
+    }
+    for (let i = steps; i >= 0; i--) {
+      const p = proj(at(i / steps, -1));
+      ctx.lineTo(p[0], p[1]);
+    }
+    ctx.closePath();
+    const grad = ctx.createLinearGradient(p0[0], p0[1], pTip[0], pTip[1]);
+    grad.addColorStop(0, `rgb(${(34 * L) | 0},${(92 * L) | 0},${(36 * L) | 0})`);
+    grad.addColorStop(0.6, `rgb(${(46 * L) | 0},${(118 * L) | 0},${(44 * L) | 0})`);
+    grad.addColorStop(1, `rgb(${(30 * L) | 0},${(80 * L) | 0},${(30 * L) | 0})`);
+    ctx.fillStyle = grad;
+    ctx.fill();
+    ctx.strokeStyle = `rgba(10,30,12,0.6)`;
+    ctx.lineWidth = 0.8;
+    ctx.stroke();
+
+    ctx.strokeStyle = `rgba(150,195,120,${0.25 + 0.3 * diffuse})`;
+    ctx.lineWidth = 0.9;
+    ctx.beginPath();
+    ctx.moveTo(p0[0], p0[1]);
+    for (let i = 1; i <= 10; i++) {
+      const p = proj(at((i / 10) * 0.95, 0));
+      ctx.lineTo(p[0], p[1]);
+    }
+    ctx.stroke();
+    ctx.lineWidth = 0.5;
+    ctx.strokeStyle = `rgba(140,185,110,${0.15 + 0.2 * diffuse})`;
+    for (let i = 1; i <= 6; i++) {
+      const u = i / 7.5;
+      const m = proj(at(u, 0));
+      [-1, 1].forEach((sd) => {
+        const e = proj(at(Math.min(1, u + 0.1), sd * 0.85));
+        ctx.beginPath();
+        ctx.moveTo(m[0], m[1]);
+        ctx.lineTo(e[0], e[1]);
+        ctx.stroke();
+      });
+    }
+  });
+}
 
 export const LETTER_LINES = [
   { text: 'Happy Birthday Niyoti Apu,', accent: false },
@@ -355,6 +481,7 @@ export default function RoseCanvas({ startTime, onOpen, onTick }) {
     let quadIdx = null;
     let quadOrder = null;
     let quadZ = null;
+    let petalPalette = null;
     const LEVELS = 8;
 
     const resize = () => {
@@ -382,6 +509,20 @@ export default function RoseCanvas({ startTime, onOpen, onTick }) {
           }
         }
         const rows = targets.roseRows;
+        petalPalette = new Array(rows * PAL_LV);
+        for (let r = 0; r < rows; r++) {
+          const xr = r / (rows - 1);
+          const base = xr < 0.5
+            ? [70 + 160 * xr, 4 + 16 * xr, 18 + 32 * xr]
+            : [150 + 80 * (xr - 0.5), 12 + 32 * (xr - 0.5), 34 + 36 * (xr - 0.5)];
+          for (let lv = 0; lv < PAL_LV; lv++) {
+            const L = 0.08 + (lv / (PAL_LV - 1)) * 1.3;
+            const hi = Math.max(0, L - 1);
+            petalPalette[r * PAL_LV + lv] = `rgb(${Math.min(255, base[0] * L + hi * 120) | 0},${
+              Math.min(255, base[1] * L + hi * 50) | 0
+            },${Math.min(255, base[2] * L + hi * 60) | 0})`;
+          }
+        }
         const quads = [];
         for (let c = 0; c < targets.roseCols - 1; c++) {
           for (let r = 0; r < rows - 1; r++) quads.push(c * rows + r);
@@ -426,7 +567,15 @@ export default function RoseCanvas({ startTime, onOpen, onTick }) {
         screen.z[i] = z2;
         screen.s[i] = s;
       }
-      return { R, cx, baseY };
+      const proj = (q) => {
+        const x1 = q[0] * cy - q[2] * sy;
+        const z1 = q[0] * sy + q[2] * cy;
+        const y2 = q[1] * cp - z1 * sp;
+        const z2 = q[1] * sp + z1 * cp;
+        const s = F / (F + z2);
+        return [cx + x1 * R * s, baseY + y2 * R * s, z2 * R];
+      };
+      return { R, cx, baseY, proj };
     };
 
     const spawnParticles = (w, h, t) => {
@@ -506,7 +655,7 @@ export default function RoseCanvas({ startTime, onOpen, onTick }) {
         }
 
         const shift = easeInOut(prog(t, T.shift));
-        const { R, cx, baseY } = projectAll(w, h, time, shift);
+        const { R, cx, baseY, proj } = projectAll(w, h, time, shift);
         const formed = clamp((t - T.formed + 1.5) / 2, 0, 1);
         if (formed > 0) {
           const gx = cx;
@@ -528,8 +677,10 @@ export default function RoseCanvas({ startTime, onOpen, onTick }) {
         for (let k = 0; k < n; k++) {
           const i = order[k];
           if (solid > 0 && i < roseN) continue;
+          if (solid >= 1) continue;
           const local = (t - p.depart[i]) / p.dur[i];
           if (local < 0) continue;
+          ctx.globalAlpha = 1 - solid;
           const tx = screen.x[i];
           const ty = screen.y[i];
           const sz = baseSize * screen.s[i];
@@ -554,38 +705,61 @@ export default function RoseCanvas({ startTime, onOpen, onTick }) {
           }
         }
 
+        ctx.globalAlpha = 1;
+
         if (solid > 0) {
+          ctx.globalAlpha = solid;
+          drawStemAndLeaves(ctx, proj, R, targets);
+
           const qn = quadIdx.length;
+          const cols = targets.roseCols;
           for (let q = 0; q < qn; q++) {
             const a = quadIdx[q];
             quadZ[q] = (screen.z[a] + screen.z[a + rows + 1]) * 0.5;
           }
           quadOrder.sort((a, b) => quadZ[b] - quadZ[a]);
+          ctx.lineJoin = 'round';
+          ctx.lineWidth = 0.7;
           for (let k = 0; k < qn; k++) {
             const q = quadOrder[k];
             const a = quadIdx[q];
             const b = a + rows;
-            const shade = shadeOf(a);
-            ctx.globalAlpha = solid;
-            ctx.fillStyle = quadCache[a * LEVELS + shade];
+            const row = a % rows;
+            const col = (a / rows) | 0;
+            const ax = screen.x[a], ay = screen.y[a], az = screen.z[a] * R;
+            const e1x = screen.x[b] - ax, e1y = screen.y[b] - ay, e1z = screen.z[b] * R - az;
+            const e2x = screen.x[a + 1] - ax, e2y = screen.y[a + 1] - ay, e2z = screen.z[a + 1] * R - az;
+            let nx = e1y * e2z - e1z * e2y;
+            let ny = e1z * e2x - e1x * e2z;
+            let nz = e1x * e2y - e1y * e2x;
+            const nl = Math.hypot(nx, ny, nz) || 1;
+            nx /= nl; ny /= nl; nz /= nl;
+            const diffuse = Math.abs(nx * LIGHT[0] + ny * LIGHT[1] + nz * LIGHT[2]);
+            const sheen = Math.pow(1 - Math.abs(nz), 3) * 0.3;
+            const inner = col / cols;
+            const ao = 0.5 + 0.5 * Math.pow(1 - inner, 0.7);
+            const light = (0.16 + 0.9 * diffuse + sheen) * ao;
+            const lv = clamp(Math.round(((light - 0.08) / 1.3) * (PAL_LV - 1)), 0, PAL_LV - 1);
+            const color = petalPalette[row * PAL_LV + lv];
+            ctx.fillStyle = color;
+            ctx.strokeStyle = color;
             ctx.beginPath();
-            ctx.moveTo(screen.x[a], screen.y[a]);
+            ctx.moveTo(ax, ay);
             ctx.lineTo(screen.x[b], screen.y[b]);
             ctx.lineTo(screen.x[b + 1], screen.y[b + 1]);
             ctx.lineTo(screen.x[a + 1], screen.y[a + 1]);
             ctx.closePath();
             ctx.fill();
-            ctx.globalAlpha = 1;
-            const sz = baseSize * screen.s[a];
-            ctx.fillStyle = colorCache[a * LEVELS + shade];
-            ctx.fillRect(screen.x[a] - sz / 2, screen.y[a] - sz / 2, sz, sz);
-            if ((a % rows) === rows - 2) {
-              const rim = a + 1;
-              const rs = baseSize * 1.15 * screen.s[rim];
-              ctx.fillStyle = colorCache[rim * LEVELS + shadeOf(rim)];
-              ctx.fillRect(screen.x[rim] - rs / 2, screen.y[rim] - rs / 2, rs, rs);
+            ctx.stroke();
+            if (row === rows - 2) {
+              ctx.strokeStyle = petalPalette[(rows - 1) * PAL_LV + Math.min(PAL_LV - 1, lv + 6)];
+              ctx.beginPath();
+              ctx.moveTo(screen.x[a + 1], screen.y[a + 1]);
+              ctx.lineTo(screen.x[b + 1], screen.y[b + 1]);
+              ctx.stroke();
             }
           }
+          ctx.globalAlpha = 1;
         }
       }
 

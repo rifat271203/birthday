@@ -87,7 +87,12 @@ function addStem(out, count) {
   });
 }
 
+export function leafletShape(u) {
+  return Math.pow(Math.sin(Math.PI * Math.pow(u, 0.75)), 0.85) * (1 + 0.07 * Math.sin(u * 40));
+}
+
 function addLeaflet(out, base, dir, side, len, width, count) {
+  out.leaflets.push({ base, dir, side, len, width });
   for (let i = 0; i < count; i++) {
     const u = Math.random();
     const v = rand(-1, 1);
@@ -118,6 +123,7 @@ function addCompoundLeaf(out, s, dirIn, scale, count) {
     );
   }
   const side = normalize([-dir[1], dir[0], 0.7]);
+  out.petioles.push([base, [base[0] + dir[0] * petioleLen, base[1] + dir[1] * petioleLen, base[2] + dir[2] * petioleLen]]);
   const tip = [
     base[0] + dir[0] * petioleLen,
     base[1] + dir[1] * petioleLen,
@@ -148,7 +154,7 @@ function addSepals(out, count) {
 }
 
 export function buildTargets(density = 1) {
-  const out = { pos: [], rgb: [] };
+  const out = { pos: [], rgb: [], leaflets: [], petioles: [] };
   addRose(out, Math.round(9000 * density));
   addSepals(out, Math.round(260 * density));
   addStem(out, Math.round(800 * density));
@@ -157,6 +163,8 @@ export function buildTargets(density = 1) {
   return {
     roseRows: out.roseRows,
     roseCols: out.roseCols,
+    leaflets: out.leaflets,
+    petioles: out.petioles,
     count: out.pos.length / 3,
     pos: new Float32Array(out.pos),
     rgb: new Uint8Array(out.rgb),
