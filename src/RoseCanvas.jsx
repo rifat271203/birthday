@@ -332,11 +332,23 @@ function drawEnvelopeScene(ctx, w, h, t, time, tex, clipY) {
 
 export default function RoseCanvas({ startTime, onOpen, onTick }) {
   const canvasRef = useRef(null);
-  const stateRef = useRef({ startTime, mouseX: 0, mouseY: 0 });
+  const stateRef = useRef({
+    startTime,
+    mouseX: 0,
+    mouseY: 0,
+    t: null,
+    roseCx: 0,
+    roseCy: 0,
+    roseR: 120,
+    burstStart: null,
+    burstX: 0,
+    burstY: 0,
+  });
 
   useEffect(() => {
     stateRef.current.startTime = startTime;
     stateRef.current.particles = null;
+    stateRef.current.burstStart = null;
   }, [startTime]);
 
   useEffect(() => {
@@ -488,6 +500,7 @@ export default function RoseCanvas({ startTime, onOpen, onTick }) {
       }
 
       const t = st.startTime === null ? null : (now - st.startTime) / 1000;
+      st.t = t;
       if (onTick) onTick(t);
 
       ctx.fillStyle = '#000';
@@ -507,6 +520,22 @@ export default function RoseCanvas({ startTime, onOpen, onTick }) {
 
         const shift = easeInOut(prog(t, T.shift));
         const { R, cx, baseY } = projectAll(w, h, time, shift);
+        st.roseCx = cx;
+        st.roseCy = baseY - R * 0.15;
+        st.roseR = R;
+
+        // Interactive click-to-scatter & re-arrange particle wave
+        const BURST_DUR = 1.9;
+        let burstAmt = 0;
+        if (st.burstStart !== null) {
+          const bp = (t - st.burstStart) / BURST_DUR;
+          if (bp >= 1 || bp < 0) {
+            st.burstStart = null;
+          } else {
+            // Fast outward burst, smooth graceful re-arrangement back into the rose
+            burstAmt = Math.sin(Math.PI * Math.pow(bp, 0.72));
+          }
+        }
         const formed = clamp((t - T.formed + 1.5) / 2, 0, 1);
         if (formed > 0) {
           const gx = cx;
@@ -523,15 +552,28 @@ export default function RoseCanvas({ startTime, onOpen, onTick }) {
         const n = targets.count;
         const rows = targets.roseRows;
         const roseN = rows * targets.roseCols;
-        const solid = clamp((t - T.formed - 0.1) / 0.9, 0, 1);
+        const rawSolid = clamp((t - T.formed - 0.1) / 0.9, 0, 1);
+        const solid = rawSolid * clamp(1 - burstAmt * 1.4, 0, 1);
         const shadeOf = (i) => clamp(Math.round(((0.35 - screen.z[i]) / 1.6) * (LEVELS - 1)), 0, LEVELS - 1);
         for (let k = 0; k < n; k++) {
           const i = order[k];
-          if (solid > 0 && i < roseN) continue;
+          if (solid > 0.95 && i < roseN) continue;
           const local = (t - p.depart[i]) / p.dur[i];
           if (local < 0) continue;
-          const tx = screen.x[i];
-          const ty = screen.y[i];
+          let tx = screen.x[i];
+          let ty = screen.y[i];
+          if (burstAmt > 0.001) {
+            const bx = tx - st.burstX;
+            const by = ty - st.burstY;
+            const dist = Math.hypot(bx, by) || 1;
+            const push = (55 + Math.abs(p.swirl[i]) * 95) * burstAmt;
+            const swirlAng = p.swirl[i] * 1.1 * burstAmt;
+            const ca = Math.cos(swirlAng), sa = Math.sin(swirlAng);
+            const ox = (bx / dist) * push;
+            const oy = (by / dist) * push;
+            tx += ox * ca - oy * sa;
+            ty += ox * sa + oy * ca - burstAmt * 18;
+          }
           const sz = baseSize * screen.s[i];
           if (local >= 1) {
             const b = clamp(Math.round(((0.35 - screen.z[i]) / 1.6) * (LEVELS - 1)), 0, LEVELS - 1);
@@ -604,12 +646,30 @@ export default function RoseCanvas({ startTime, onOpen, onTick }) {
     stateRef.current.mouseY = clamp(((e.clientY - r.top) / r.height - 0.5) * 2, -1, 1);
   };
 
+  const onClick = (e) => {
+    const st = stateRef.current;
+    if (st.startTime === null) {
+      if (onOpen) onOpen();
+      return;
+    }
+    if (st.t !== null && st.t >= T.formed - 0.5) {
+      const r = canvasRef.current.getBoundingClientRect();
+      const x = e.clientX - r.left;
+      const y = e.clientY - r.top;
+      if (Math.hypot(x - st.roseCx, y - st.roseCy) < st.roseR * 2.2) {
+        st.burstStart = st.t;
+        st.burstX = x;
+        st.burstY = y;
+      }
+    }
+  };
+
   return (
     <canvas
       ref={canvasRef}
       className="rose-canvas"
       onPointerMove={onMove}
-      onClick={() => stateRef.current.startTime === null && onOpen && onOpen()}
+      onClick={onClick}
     />
   );
 }
