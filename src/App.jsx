@@ -206,7 +206,6 @@ export default function App() {
 
           <section ref={noteRef} className={`note-section ${noteVisible ? 'visible' : ''}`}>
             <div className="final-letter-card">
-              <div className="final-letter-tag">a birthday note</div>
               <div className="final-letter-body">
                 {LETTER_LINES.map((line, i) => (
                   <p key={i} className={line.accent ? 'accent' : ''}>

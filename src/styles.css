@@ -553,9 +553,9 @@ body,
   width: min(92vw, 560px);
   padding: 22px 28px;
   border-radius: 14px;
-  background: linear-gradient(180deg, rgba(24, 18, 20, 0.9), rgba(12, 9, 11, 0.95));
-  border: 1px solid rgba(235, 196, 204, 0.14);
-  box-shadow: 0 12px 34px rgba(0, 0, 0, 0.65), 0 0 24px rgba(180, 24, 54, 0.12);
+  background: linear-gradient(180deg, rgba(44, 28, 14, 0.92), rgba(18, 11, 6, 0.96));
+  border: 1px solid rgba(232, 184, 110, 0.32);
+  box-shadow: 0 12px 34px rgba(0, 0, 0, 0.65), 0 0 28px rgba(232, 170, 80, 0.16);
   text-align: center;
 }
 
@@ -597,8 +597,8 @@ body,
 .final-letter-body p.accent {
   margin-top: 6px;
   font-style: italic;
-  color: #f3a6b6;
-  text-shadow: 0 0 18px rgba(210, 40, 74, 0.35);
+  color: #f5c77e;
+  text-shadow: 0 0 18px rgba(232, 160, 60, 0.35);
 }
 
 /* Mobile responsiveness */
