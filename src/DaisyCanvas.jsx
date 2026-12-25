@@ -105,10 +105,13 @@ export default function DaisyCanvas({ active }) {
         const elapsed = rawElapsed % CYCLE;
 
         const aspect = img.naturalWidth / img.naturalHeight;
-        let dw = w;
+        // Inset so the sway rotation never pushes petals past the canvas edge.
+        const fitW = w * 0.92;
+        const fitH = h * 0.96;
+        let dw = fitW;
         let dh = dw / aspect;
-        if (dh > h) {
-          dh = h;
+        if (dh > fitH) {
+          dh = fitH;
           dw = dh * aspect;
         }
         const ox = (w - dw) / 2;

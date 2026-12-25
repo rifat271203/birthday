@@ -194,13 +194,13 @@ export default function App() {
       {showcase && (
         <>
           <section ref={daisyRef} className={`daisy-section ${daisyVisible ? 'visible' : ''}`}>
-            <div className="daisy-stage">
-              <DaisyCanvas active={daisyVisible} />
-            </div>
             <div className="daisy-photo">
               <div className="photo-frame">
                 <img src="/niyoti2.png" alt="Niyoti Apu" />
               </div>
+            </div>
+            <div className="daisy-stage">
+              <DaisyCanvas active={daisyVisible} />
             </div>
           </section>
 
