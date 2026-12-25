@@ -2,19 +2,22 @@ import React, { useEffect, useRef } from 'react';
 import { buildTargets } from './geometry';
 
 export const LETTER_LINES = [
-  { text: 'Happy birthday, Niyoti.', accent: false },
-  { text: 'Thank you for being', accent: false },
-  { text: 'such a wonderful friend.', accent: true },
+  { text: 'Happy Birthday Niyoti Apu,', accent: false },
+  { text: 'Xm shesh a trt diyen,', accent: false },
+  { text: 'last year er code ta harie felechi,', accent: false },
+  { text: 'oita better chilo.', accent: false },
+  { text: 'Abar o happy 42nd birthday.', accent: true },
 ];
 
 const T = {
   split: [0, 0.8],
   flap: [0.45, 1.15],
   rise: [1.15, 2.0],
-  type: [2.1, 5.2],
+  type: [2.1, 5.6],
   dissolve: 6.4,
   sweep: 1.1,
   formed: 10.2,
+  shift: [12.2, 13.5],
 };
 
 const GLYPHS = '#%@*+=:-.01';
@@ -84,29 +87,85 @@ function makePaperTexture(w, h, dpr) {
   return c;
 }
 
-function heartPath(ctx) {
-  ctx.beginPath();
-  ctx.moveTo(0, 14);
-  ctx.bezierCurveTo(-20, 2, -24, -14, -11, -18);
-  ctx.bezierCurveTo(-4, -20, 0, -14, 0, -9);
-  ctx.bezierCurveTo(0, -14, 4, -20, 11, -18);
-  ctx.bezierCurveTo(24, -14, 20, 2, 0, 14);
-  ctx.closePath();
-}
+function drawTwineKnot(ctx, cx, cy, envW, envH, split, time) {
+  const s = envW / 240;
+  const e = easeOut(split);
+  const alpha = 1 - split;
+  if (alpha <= 0.01) return;
 
-function drawHeart(ctx, scale) {
   ctx.save();
-  ctx.scale(scale, scale);
-  heartPath(ctx);
-  const grad = ctx.createRadialGradient(-5, -8, 1, 0, -2, 22);
-  grad.addColorStop(0, '#d23a4e');
-  grad.addColorStop(0.45, '#8c1424');
-  grad.addColorStop(1, '#3a0409');
-  ctx.fillStyle = grad;
-  ctx.fill();
-  ctx.strokeStyle = 'rgba(255,150,160,0.25)';
-  ctx.lineWidth = 0.8;
+  ctx.globalAlpha = alpha;
+  ctx.lineCap = 'round';
+  ctx.lineJoin = 'round';
+
+  // Horizontal & vertical twine strings wrapped around the envelope
+  const pull = e * 28 * s;
+  const halfW = envW / 2;
+  const halfH = envH / 2;
+
+  // Shadow under twine
+  ctx.strokeStyle = 'rgba(0,0,0,0.55)';
+  ctx.lineWidth = 3.6 * s;
+  ctx.beginPath();
+  ctx.moveTo(cx - halfW, cy + 1.5);
+  ctx.lineTo(cx - pull, cy + 1.5);
+  ctx.moveTo(cx + pull, cy + 1.5);
+  ctx.lineTo(cx + halfW, cy + 1.5);
   ctx.stroke();
+
+  // Main braided twine
+  ctx.strokeStyle = '#c8ab82';
+  ctx.lineWidth = 2.2 * s;
+  ctx.setLineDash([4 * s, 2.5 * s]);
+  ctx.beginPath();
+  ctx.moveTo(cx - halfW, cy);
+  ctx.lineTo(cx - pull, cy);
+  ctx.moveTo(cx + pull, cy);
+  ctx.lineTo(cx + halfW, cy);
+  ctx.moveTo(cx, cy - halfH * 0.96);
+  ctx.lineTo(cx, cy - pull * 0.7);
+  ctx.moveTo(cx, cy + pull * 0.7);
+  ctx.lineTo(cx, cy + halfH * 0.96);
+  ctx.stroke();
+  ctx.setLineDash([]);
+
+  // Center twine bow & knot (gentle pulse before untying)
+  const pulse = split === 0 ? 1 + 0.04 * Math.sin(time * 2.4) : 1 + e * 0.15;
+  ctx.translate(cx, cy);
+  ctx.scale(s * pulse, s * pulse);
+
+  // Left & right bow loops pulling apart
+  [-1, 1].forEach((side) => {
+    ctx.save();
+    ctx.translate(side * e * 22, e * 14);
+    ctx.rotate(side * e * 0.45);
+    ctx.strokeStyle = '#d8be96';
+    ctx.lineWidth = 2.4;
+    ctx.beginPath();
+    ctx.moveTo(0, 0);
+    ctx.bezierCurveTo(side * 16, -15, side * 26, -4, side * 14, 5);
+    ctx.bezierCurveTo(side * 8, 9, side * 2, 4, 0, 0);
+    ctx.stroke();
+
+    // Hanging twine tail
+    ctx.beginPath();
+    ctx.moveTo(0, 2);
+    ctx.quadraticCurveTo(side * 7, 13, side * 13, 21);
+    ctx.stroke();
+    ctx.restore();
+  });
+
+  // Center knot bead
+  if (split < 0.7) {
+    ctx.fillStyle = '#bfa074';
+    ctx.strokeStyle = '#5c462b';
+    ctx.lineWidth = 1;
+    ctx.beginPath();
+    ctx.ellipse(0, 0, 5.5, 4.4, 0, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.stroke();
+  }
+
   ctx.restore();
 }
 
@@ -184,7 +243,7 @@ function drawLetterText(ctx, g, t) {
   const total = LETTER_LINES.reduce((n, l) => n + l.text.length, 0);
   let chars = Math.floor(typeP * total);
   const maxLen = Math.max(...LETTER_LINES.map((l) => l.text.length));
-  const fs = Math.min((g.lw * 0.86) / (maxLen * 0.6), g.lh * 0.13);
+  const fs = Math.min((g.lw * 0.86) / (maxLen * 0.6), (g.lh * 0.8) / (LETTER_LINES.length * 1.75 + 1));
   ctx.font = `${fs}px "JetBrains Mono", monospace`;
   ctx.textBaseline = 'middle';
   const visibleH = g.top - g.letterTop;
@@ -260,37 +319,12 @@ function drawEnvelopeScene(ctx, w, h, t, time, tex, clipY) {
 
   if (flapS >= 0) drawFlap();
 
-  // wax heart seal, splitting in two when opened
-  const hs = (envW / 230) * 1.05;
+  // twine/rope knot tie, untying when opened
   const hx = w / 2;
-  const hy = top + envH * 0.53;
+  const hy = top + envH * 0.52;
   const split = t === null ? 0 : prog(t, T.split);
   if (split < 1) {
-    const pulse = t === null ? 1 + 0.04 * Math.sin(time * 2.4) : 1;
-    if (split === 0) {
-      ctx.save();
-      ctx.translate(hx, hy);
-      const glow = ctx.createRadialGradient(0, 0, 2, 0, 0, 36 * hs);
-      glow.addColorStop(0, 'rgba(200,20,50,0.35)');
-      glow.addColorStop(1, 'rgba(0,0,0,0)');
-      ctx.fillStyle = glow;
-      ctx.fillRect(-40 * hs, -40 * hs, 80 * hs, 80 * hs);
-      drawHeart(ctx, hs * pulse);
-      ctx.restore();
-    } else {
-      const e = easeOut(split);
-      [-1, 1].forEach((side) => {
-        ctx.save();
-        ctx.globalAlpha = 1 - split;
-        ctx.translate(hx + side * e * 34 * hs, hy + split * split * 60 * hs);
-        ctx.rotate(side * e * 0.5);
-        ctx.beginPath();
-        ctx.rect(side < 0 ? -40 : 0, -40, 40, 80);
-        ctx.clip();
-        drawHeart(ctx, hs);
-        ctx.restore();
-      });
-    }
+    drawTwineKnot(ctx, hx, hy, envW, envH, split, time);
   }
   ctx.restore();
   return g;
@@ -363,14 +397,17 @@ export default function RoseCanvas({ startTime, onOpen, onTick }) {
     const sx = new Float32Array(1);
     let screen = { x: sx, y: sx, z: sx, s: sx };
 
-    const projectAll = (w, h, time) => {
+    const projectAll = (w, h, time, shift) => {
       const n = targets.count;
       if (screen.x.length !== n) {
         screen = { x: new Float32Array(n), y: new Float32Array(n), z: new Float32Array(n), s: new Float32Array(n) };
       }
-      const R = Math.min(w * 0.3, h * 0.24);
-      const cx = w / 2;
-      const baseY = h * 0.42;
+      const mobile = w < 640;
+      const baseR = Math.min(w * 0.3, h * 0.24);
+      const R = baseR * (1 - shift * (mobile ? 0.16 : 0.08));
+      const targetCx = mobile ? w * 0.26 : w * 0.3;
+      const cx = w / 2 + (targetCx - w / 2) * shift;
+      const baseY = h * (mobile ? 0.44 : 0.42);
       const yaw = Math.sin(time * 0.22) * 0.45 + st.mouseX * 0.35 - 0.2;
       const pitch = 0.32 + st.mouseY * 0.08;
       const cy = Math.cos(yaw), sy = Math.sin(yaw);
@@ -389,7 +426,7 @@ export default function RoseCanvas({ startTime, onOpen, onTick }) {
         screen.z[i] = z2;
         screen.s[i] = s;
       }
-      return R;
+      return { R, cx, baseY };
     };
 
     const spawnParticles = (w, h, t) => {
@@ -468,11 +505,12 @@ export default function RoseCanvas({ startTime, onOpen, onTick }) {
           drawEnvelopeScene(ctx, w, h, T.type[1] + 1, time, tex, clipY);
         }
 
-        const R = projectAll(w, h, time);
+        const shift = easeInOut(prog(t, T.shift));
+        const { R, cx, baseY } = projectAll(w, h, time, shift);
         const formed = clamp((t - T.formed + 1.5) / 2, 0, 1);
         if (formed > 0) {
-          const gx = w / 2;
-          const gy = h * 0.42 - R * 0.35;
+          const gx = cx;
+          const gy = baseY - R * 0.35;
           const glow = ctx.createRadialGradient(gx, gy, 2, gx, gy, R * 1.5);
           glow.addColorStop(0, `rgba(170,14,44,${0.16 * formed})`);
           glow.addColorStop(1, 'rgba(0,0,0,0)');

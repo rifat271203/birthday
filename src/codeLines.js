@@ -1,9 +1,11 @@
 const SRC = `// for niyoti — one letter, one rose, pure math
 const GOLDEN = Math.PI * (3 - Math.sqrt(5));
 const LINES = [
-  "Happy birthday, Niyoti.",
-  "Thank you for being",
-  "such a wonderful friend.",
+  "Happy Birthday Niyoti Apu,",
+  "Xm shesh a trt diyen,",
+  "last year er code ta harie felechi,",
+  "oita better chilo.",
+  "Abar o happy 42nd birthday.",
 ];
 
 function rose(x, theta) {

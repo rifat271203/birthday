@@ -1,10 +1,10 @@
 import React, { useCallback, useEffect, useRef, useState } from 'react';
-import RoseCanvas, { TIMELINE } from './RoseCanvas';
+import RoseCanvas, { LETTER_LINES, TIMELINE } from './RoseCanvas';
 import { CODE_LINES, CUE_LINES } from './codeLines';
 import { ambientAudio } from './sound';
 
 const INTRO_TEXT = 'coded a birthday letter in JavaScript.';
-const OUTRO_TEXT = 'happy birthday, niyoti.';
+const OUTRO_TEXT = 'happy 42nd birthday, niyoti apu.';
 const SCROLL_END = 11;
 const CUE_START = 11.4;
 
@@ -43,11 +43,13 @@ export default function App() {
   });
   const [typedCount, setTypedCount] = useState(0);
   const [outro, setOutro] = useState(false);
+  const [showcase, setShowcase] = useState(false);
   const [muted, setMuted] = useState(false);
   const sheetRef = useRef(null);
   const viewportRef = useRef(null);
   const cueRefs = useRef([]);
   const outroShown = useRef(false);
+  const showcaseShown = useRef(false);
 
   useEffect(() => {
     if (startTime !== null) return;
@@ -84,6 +86,12 @@ export default function App() {
       outroShown.current = shouldShow;
       setOutro(shouldShow);
     }
+
+    const shouldShowcase = t !== null && t >= TIMELINE.shift[0];
+    if (shouldShowcase !== showcaseShown.current) {
+      showcaseShown.current = shouldShowcase;
+      setShowcase(shouldShowcase);
+    }
   }, []);
 
   const handleOpen = useCallback(() => {
@@ -117,26 +125,47 @@ export default function App() {
 
         <RoseCanvas startTime={startTime} onOpen={handleOpen} onTick={handleTick} />
 
-        <div className={`open-hint ${opened ? 'hidden' : ''}`}>tap the heart to open</div>
+        <div className={`photo-showcase ${showcase ? 'visible' : ''}`}>
+          <div className="photo-frame">
+            <img src="/niyoti.jpg" alt="Niyoti Apu" />
+          </div>
+        </div>
+
+        <div className={`open-hint ${opened ? 'hidden' : ''}`}>tap to untie &amp; open</div>
         <div className="visual-fade" />
       </section>
 
-      <section className="code-pane">
-        <div className="code-header">for.niyoti</div>
-        <div className="code-viewport" ref={viewportRef}>
-          <div className="code-sheet" ref={sheetRef}>
-            {CODE_LINES.map((line) => (
-              <div key={line.ln} className="code-line">
-                <span className="code-ln">{line.ln}</span>
-                <span>{tokenizeLine(line.text)}</span>
-              </div>
-            ))}
-            {CUE_LINES.map((_, i) => (
-              <div key={`cue-${i}`} className="code-line highlight">
-                <span className="code-ln">{CODE_LINES.length + 2101 + i}</span>
-                <span className="tok-cmt" ref={(el) => (cueRefs.current[i] = el)} />
-              </div>
-            ))}
+      <section className={`code-pane ${showcase ? 'showing-letter' : ''}`}>
+        <div className="code-layer">
+          <div className="code-header">for.niyoti</div>
+          <div className="code-viewport" ref={viewportRef}>
+            <div className="code-sheet" ref={sheetRef}>
+              {CODE_LINES.map((line) => (
+                <div key={line.ln} className="code-line">
+                  <span className="code-ln">{line.ln}</span>
+                  <span>{tokenizeLine(line.text)}</span>
+                </div>
+              ))}
+              {CUE_LINES.map((_, i) => (
+                <div key={`cue-${i}`} className="code-line highlight">
+                  <span className="code-ln">{CODE_LINES.length + 2101 + i}</span>
+                  <span className="tok-cmt" ref={(el) => (cueRefs.current[i] = el)} />
+                </div>
+              ))}
+            </div>
+          </div>
+        </div>
+
+        <div className={`final-letter ${showcase ? 'visible' : ''}`}>
+          <div className="final-letter-card">
+            <div className="final-letter-tag">a birthday note</div>
+            <div className="final-letter-body">
+              {LETTER_LINES.map((line, i) => (
+                <p key={i} className={line.accent ? 'accent' : ''}>
+                  {line.text}
+                </p>
+              ))}
+            </div>
           </div>
         </div>
       </section>

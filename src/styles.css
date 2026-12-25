@@ -313,8 +313,145 @@ body,
   background: rgba(34, 14, 20, 0.85);
 }
 
+/* Right-side portrait showcase (fades in 2s after rose forms) */
+.photo-showcase {
+  position: absolute;
+  top: 52%;
+  right: clamp(24px, 10vw, 140px);
+  transform: translateY(-50%) translateX(28px) scale(0.95);
+  opacity: 0;
+  pointer-events: none;
+  z-index: 4;
+  transition: opacity 1.3s ease, transform 1.3s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.photo-showcase.visible {
+  opacity: 1;
+  transform: translateY(-50%) translateX(0) scale(1);
+}
+
+.photo-frame {
+  width: clamp(175px, 24vw, 270px);
+  aspect-ratio: 3 / 4;
+  padding: 7px;
+  border-radius: 16px;
+  background: linear-gradient(145deg, rgba(255, 255, 255, 0.12), rgba(196, 36, 68, 0.18));
+  box-shadow:
+    0 18px 46px rgba(0, 0, 0, 0.8),
+    0 0 38px rgba(186, 24, 56, 0.22);
+  border: 1px solid rgba(255, 224, 230, 0.16);
+}
+
+.photo-frame img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: center 45%;
+  border-radius: 11px;
+}
+
+/* Code / Final Letter crossfade in bottom pane */
+.code-layer {
+  display: flex;
+  flex-direction: column;
+  flex: 1;
+  min-height: 0;
+  transition: opacity 0.9s ease, transform 0.9s ease;
+}
+
+.code-pane.showing-letter .code-layer {
+  opacity: 0;
+  transform: translateY(10px);
+  pointer-events: none;
+}
+
+.final-letter {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 16px clamp(16px, 5vw, 48px) 44px;
+  opacity: 0;
+  transform: translateY(16px);
+  pointer-events: none;
+  transition: opacity 1.1s ease 0.25s, transform 1.1s cubic-bezier(0.22, 1, 0.36, 1) 0.25s;
+}
+
+.final-letter.visible {
+  opacity: 1;
+  transform: translateY(0);
+  pointer-events: auto;
+}
+
+.final-letter-card {
+  width: min(92vw, 560px);
+  padding: 18px 24px;
+  border-radius: 14px;
+  background: linear-gradient(180deg, rgba(24, 18, 20, 0.9), rgba(12, 9, 11, 0.95));
+  border: 1px solid rgba(235, 196, 204, 0.14);
+  box-shadow: 0 12px 34px rgba(0, 0, 0, 0.65), 0 0 24px rgba(180, 24, 54, 0.12);
+  text-align: center;
+}
+
+.final-letter-tag {
+  font-size: 9.5px;
+  letter-spacing: 0.28em;
+  text-transform: uppercase;
+  color: rgba(214, 92, 114, 0.78);
+  margin-bottom: 10px;
+}
+
+.final-letter-body p {
+  font-family: 'Cormorant Garamond', Georgia, serif;
+  font-size: clamp(16px, 2.1vw, 21px);
+  line-height: 1.42;
+  color: rgba(242, 234, 228, 0.9);
+  margin: 2px 0;
+}
+
+.final-letter-body p.accent {
+  margin-top: 6px;
+  font-style: italic;
+  color: #f3a6b6;
+  text-shadow: 0 0 18px rgba(210, 40, 74, 0.35);
+}
+
 /* Mobile responsiveness */
 @media (max-width: 640px) {
+  .photo-showcase {
+    right: 14px;
+    top: 54%;
+  }
+
+  .photo-frame {
+    width: clamp(138px, 42vw, 175px);
+    padding: 5px;
+    border-radius: 12px;
+  }
+
+  .photo-frame img {
+    border-radius: 8px;
+  }
+
+  .final-letter {
+    padding: 10px 14px calc(44px + env(safe-area-inset-bottom, 0px));
+  }
+
+  .final-letter-card {
+    padding: 12px 14px;
+  }
+
+  .final-letter-tag {
+    font-size: 8.5px;
+    margin-bottom: 6px;
+  }
+
+  .final-letter-body p {
+    font-size: 14.5px;
+    line-height: 1.35;
+  }
   .visual-pane {
     flex: 1 1 66%;
   }
