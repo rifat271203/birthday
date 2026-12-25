@@ -59,15 +59,15 @@ function drawPetal(ctx, p, time) {
   ctx.closePath();
 
   const grad = ctx.createLinearGradient(-s, -s * 0.5, s, s * 0.5);
-  grad.addColorStop(0, '#5a0516');
-  grad.addColorStop(0.55, '#b81232');
-  grad.addColorStop(1, '#ee4266');
+  grad.addColorStop(0, 'rgba(218, 92, 132, 0.85)');
+  grad.addColorStop(0.55, 'rgba(248, 152, 178, 0.92)');
+  grad.addColorStop(1, 'rgba(255, 218, 198, 0.95)');
   ctx.fillStyle = grad;
   ctx.fill();
 
-  // Subtle rim highlight
-  ctx.strokeStyle = 'rgba(255, 168, 188, 0.28)';
-  ctx.lineWidth = 0.6;
+  // Subtle luminous rim highlight
+  ctx.strokeStyle = 'rgba(255, 232, 240, 0.45)';
+  ctx.lineWidth = 0.65;
   ctx.stroke();
 
   ctx.restore();

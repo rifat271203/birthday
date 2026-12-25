@@ -1,5 +1,6 @@
 import React, { useEffect, useRef } from 'react';
 import { buildTargets, stemPoint, leafletShape } from './geometry';
+import { drawGlowingBouquet } from './GlowingBouquet';
 
 const PAL_LV = 40;
 const LIGHT = (() => {
@@ -715,58 +716,7 @@ export default function RoseCanvas({ startTime, onOpen, onTick }) {
         ctx.globalAlpha = 1;
 
         if (solid > 0) {
-          ctx.globalAlpha = solid;
-          drawStemAndLeaves(ctx, proj, R, targets);
-
-          const qn = quadIdx.length;
-          const cols = targets.roseCols;
-          for (let q = 0; q < qn; q++) {
-            const a = quadIdx[q];
-            quadZ[q] = (screen.z[a] + screen.z[a + rows + 1]) * 0.5;
-          }
-          quadOrder.sort((a, b) => quadZ[b] - quadZ[a]);
-          ctx.lineJoin = 'round';
-          ctx.lineWidth = 0.7;
-          for (let k = 0; k < qn; k++) {
-            const q = quadOrder[k];
-            const a = quadIdx[q];
-            const b = a + rows;
-            const row = a % rows;
-            const col = (a / rows) | 0;
-            const ax = screen.x[a], ay = screen.y[a], az = screen.z[a] * R;
-            const e1x = screen.x[b] - ax, e1y = screen.y[b] - ay, e1z = screen.z[b] * R - az;
-            const e2x = screen.x[a + 1] - ax, e2y = screen.y[a + 1] - ay, e2z = screen.z[a + 1] * R - az;
-            let nx = e1y * e2z - e1z * e2y;
-            let ny = e1z * e2x - e1x * e2z;
-            let nz = e1x * e2y - e1y * e2x;
-            const nl = Math.hypot(nx, ny, nz) || 1;
-            nx /= nl; ny /= nl; nz /= nl;
-            const diffuse = Math.abs(nx * LIGHT[0] + ny * LIGHT[1] + nz * LIGHT[2]);
-            const sheen = Math.pow(1 - Math.abs(nz), 3) * 0.3;
-            const inner = col / cols;
-            const ao = 0.5 + 0.5 * Math.pow(1 - inner, 0.7);
-            const light = (0.16 + 0.9 * diffuse + sheen) * ao;
-            const lv = clamp(Math.round(((light - 0.08) / 1.3) * (PAL_LV - 1)), 0, PAL_LV - 1);
-            const color = petalPalette[row * PAL_LV + lv];
-            ctx.fillStyle = color;
-            ctx.strokeStyle = color;
-            ctx.beginPath();
-            ctx.moveTo(ax, ay);
-            ctx.lineTo(screen.x[b], screen.y[b]);
-            ctx.lineTo(screen.x[b + 1], screen.y[b + 1]);
-            ctx.lineTo(screen.x[a + 1], screen.y[a + 1]);
-            ctx.closePath();
-            ctx.fill();
-            ctx.stroke();
-            if (row === rows - 2) {
-              ctx.strokeStyle = petalPalette[(rows - 1) * PAL_LV + Math.min(PAL_LV - 1, lv + 6)];
-              ctx.beginPath();
-              ctx.moveTo(screen.x[a + 1], screen.y[a + 1]);
-              ctx.lineTo(screen.x[b + 1], screen.y[b + 1]);
-              ctx.stroke();
-            }
-          }
-          ctx.globalAlpha = 1;
+          drawGlowingBouquet(ctx, cx, baseY + R * 0.06, R * 0.96, time, solid, st.mouseX, st.mouseY);
         }
       }
 
