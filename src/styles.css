@@ -332,9 +332,9 @@ body,
 .rose-caption {
   position: absolute;
   top: 86%;
-  left: 30%;
-  transform: translate(-50%, 8px);
-  width: min(38vw, 360px);
+  left: 4%;
+  width: 52%;
+  transform: translateY(8px);
   text-align: center;
   font-family: 'JetBrains Mono', monospace;
   font-size: 11px;
@@ -349,7 +349,7 @@ body,
 
 .rose-caption.visible {
   opacity: 1;
-  transform: translate(-50%, 0);
+  transform: translateY(0);
 }
 
 /* Right-side portrait showcase (fades in 2s after rose forms) */
@@ -465,9 +465,9 @@ body,
   }
 
   .rose-caption {
-    left: 26%;
+    left: 2%;
     top: 84%;
-    width: 56vw;
+    width: 48%;
     font-size: 9.5px;
     line-height: 1.5;
   }
