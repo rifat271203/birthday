@@ -1,6 +1,7 @@
 import React, { useEffect, useRef } from 'react';
 import { buildTargets, stemPoint, leafletShape } from './geometry';
-import { drawGlowingBouquet } from './GlowingBouquet';
+import { drawGlowingBouquet, bouquetRect } from './GlowingBouquet';
+import { peonyReady, samplePeony } from './peony';
 
 const PAL_LV = 40;
 const LIGHT = (() => {
@@ -546,7 +547,7 @@ export default function RoseCanvas({ startTime, onOpen, onTick }) {
     const sx = new Float32Array(1);
     let screen = { x: sx, y: sx, z: sx, s: sx };
 
-    const projectAll = (w, h, time, shift) => {
+    const projectAll = (w, h, time, shift, peony) => {
       const n = targets.count;
       if (screen.x.length !== n) {
         screen = { x: new Float32Array(n), y: new Float32Array(n), z: new Float32Array(n), s: new Float32Array(n) };
@@ -557,6 +558,17 @@ export default function RoseCanvas({ startTime, onOpen, onTick }) {
       const targetCx = mobile ? w * 0.26 : w * 0.3;
       const cx = w / 2 + (targetCx - w / 2) * shift;
       const baseY = h * (mobile ? 0.44 : 0.42);
+      if (peony) {
+        // particles fly to the exact pixels of the peony image (same rect the image is drawn in)
+        const rect = bouquetRect(cx, baseY + R * 0.06, R * 0.96);
+        for (let i = 0; i < n; i++) {
+          screen.x[i] = rect.x + peony.u[i] * rect.W;
+          screen.y[i] = rect.y + peony.v[i] * rect.H;
+          screen.z[i] = 0;
+          screen.s[i] = 1;
+        }
+        return { R, cx, baseY, proj: null };
+      }
       const yaw = Math.sin(time * 0.22) * 0.45 + st.mouseX * 0.35 - 0.2;
       const pitch = 0.32 + st.mouseY * 0.08;
       const cy = Math.cos(yaw), sy = Math.sin(yaw);
@@ -663,7 +675,8 @@ export default function RoseCanvas({ startTime, onOpen, onTick }) {
         }
 
         const shift = easeInOut(prog(t, T.shift));
-        const { R, cx, baseY, proj } = projectAll(w, h, time, shift);
+        const peony = peonyReady() ? samplePeony(targets.count) : null;
+        const { R, cx, baseY } = projectAll(w, h, time, shift, peony);
         const formed = clamp((t - T.formed + 1.5) / 2, 0, 1);
         if (formed > 0) {
           const gx = cx;
@@ -682,19 +695,26 @@ export default function RoseCanvas({ startTime, onOpen, onTick }) {
         const roseN = rows * targets.roseCols;
         const solid = clamp((t - T.formed - 0.1) / 0.9, 0, 1);
         const shadeOf = (i) => clamp(Math.round(((0.35 - screen.z[i]) / 1.6) * (LEVELS - 1)), 0, LEVELS - 1);
+        const rgbArr = peony ? peony.rgb : targets.rgb;
         for (let k = 0; k < n; k++) {
           const i = order[k];
-          if (solid > 0 && i < roseN) continue;
+          if (!peony && solid > 0 && i < roseN) continue;
           if (solid >= 1) continue;
           const local = (t - p.depart[i]) / p.dur[i];
           if (local < 0) continue;
           ctx.globalAlpha = 1 - solid;
           const tx = screen.x[i];
           const ty = screen.y[i];
-          const sz = baseSize * screen.s[i];
+          const sz = peony ? Math.max(2, baseSize) : baseSize * screen.s[i];
           if (local >= 1) {
-            const b = clamp(Math.round(((0.35 - screen.z[i]) / 1.6) * (LEVELS - 1)), 0, LEVELS - 1);
-            ctx.fillStyle = colorCache[i * LEVELS + b];
+            if (peony) {
+              ctx.fillStyle = `rgb(${Math.min(255, rgbArr[i * 3] * 1.1) | 0},${Math.min(255, rgbArr[i * 3 + 1] * 1.1) | 0},${
+                Math.min(255, rgbArr[i * 3 + 2] * 1.1) | 0
+              })`;
+            } else {
+              const b = clamp(Math.round(((0.35 - screen.z[i]) / 1.6) * (LEVELS - 1)), 0, LEVELS - 1);
+              ctx.fillStyle = colorCache[i * LEVELS + b];
+            }
             ctx.fillRect(tx - sz / 2, ty - sz / 2, sz, sz);
           } else {
             const e = easeInOut(local);
@@ -704,9 +724,9 @@ export default function RoseCanvas({ startTime, onOpen, onTick }) {
             const lift = Math.sin(Math.PI * Math.min(1, local * 1.4)) * -25;
             const x = p.sx[i] + dx * e - dy * 0.0035 * bend;
             const y = p.sy[i] + dy * e + bend * 0.4 + lift * (1 - e);
-            const cr = p.sr[i * 3] + (targets.rgb[i * 3] - p.sr[i * 3]) * e;
-            const cg = p.sr[i * 3 + 1] + (targets.rgb[i * 3 + 1] - p.sr[i * 3 + 1]) * e;
-            const cb = p.sr[i * 3 + 2] + (targets.rgb[i * 3 + 2] - p.sr[i * 3 + 2]) * e;
+            const cr = p.sr[i * 3] + (rgbArr[i * 3] - p.sr[i * 3]) * e;
+            const cg = p.sr[i * 3 + 1] + (rgbArr[i * 3 + 1] - p.sr[i * 3 + 1]) * e;
+            const cb = p.sr[i * 3 + 2] + (rgbArr[i * 3 + 2] - p.sr[i * 3 + 2]) * e;
             ctx.fillStyle = `rgb(${cr | 0},${cg | 0},${cb | 0})`;
             const s2 = 1.3 + (sz - 1.3) * e;
             ctx.fillRect(x - s2 / 2, y - s2 / 2, s2, s2);
@@ -716,7 +736,7 @@ export default function RoseCanvas({ startTime, onOpen, onTick }) {
         ctx.globalAlpha = 1;
 
         if (solid > 0) {
-          drawGlowingBouquet(ctx, cx, baseY + R * 0.06, R * 0.96, time, solid, st.mouseX, st.mouseY);
+          drawGlowingBouquet(ctx, cx, baseY + R * 0.06, R * 0.96, time, solid);
         }
       }
 

@@ -5,17 +5,28 @@
 const PEONY_SRC = '/peonies.png';
 const ASPECT = 1080 / 1920;
 // Visual centre of the bouquet inside the source image (fraction of width/height).
-const FOCUS_X = 0.47;
-const FOCUS_Y = 0.46;
+const FOCUS_X = 0.5;
+const FOCUS_Y = 0.56;
 
 const img = new Image();
 img.src = PEONY_SRC;
 
-export function drawGlowingBouquet(ctx, cx, cy, R, time, alpha) {
-  if (!img.complete || img.naturalWidth === 0 || alpha <= 0) return;
+export function peonyImage() {
+  return img.complete && img.naturalWidth > 0 ? img : null;
+}
 
-  const H = R * 4.4;
+// Where the bouquet image is drawn for a given centre and size (R).
+export function bouquetRect(cx, cy, R) {
+  const H = R * 4.6;
   const W = H * ASPECT;
+  return { x: cx - FOCUS_X * W, y: cy - FOCUS_Y * H, W, H };
+}
+
+export function drawGlowingBouquet(ctx, cx, cy, R, time, alpha) {
+  const src = peonyImage();
+  if (!src || alpha <= 0) return;
+
+  const { x, y, W, H } = bouquetRect(0, 0, R);
   const sway = Math.sin(time * 0.45) * 0.008;
   const breathe = 1 + 0.008 * Math.sin(time * 0.9);
 
@@ -25,6 +36,6 @@ export function drawGlowingBouquet(ctx, cx, cy, R, time, alpha) {
   ctx.translate(cx, cy);
   ctx.rotate(sway);
   ctx.scale(breathe, breathe);
-  ctx.drawImage(img, -FOCUS_X * W, -FOCUS_Y * H, W, H);
+  ctx.drawImage(src, x, y, W, H);
   ctx.restore();
 }
