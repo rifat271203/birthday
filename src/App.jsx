@@ -128,7 +128,7 @@ export default function App() {
 
         <div className={`photo-showcase ${showcase ? 'visible' : ''}`}>
           <div className="photo-frame">
-            <img src="/niyoti.jpg" alt="Niyoti Apu" />
+            <img src="/niyoti1.png" alt="Niyoti Apu" />
           </div>
         </div>
 
@@ -164,6 +164,12 @@ export default function App() {
         </div>
 
         <div className={`final-letter ${showcase ? 'visible' : ''}`}>
+          <div className="final-pair">
+            <img className="daisy-accent" src="/daisy.png" alt="" aria-hidden="true" />
+            <div className="photo-frame photo-frame-sm">
+              <img src="/niyoti2.png" alt="Niyoti Apu" />
+            </div>
+          </div>
           <div className="final-letter-card">
             <div className="final-letter-tag">a birthday note</div>
             <div className="final-letter-body">
@@ -174,7 +180,6 @@ export default function App() {
               ))}
             </div>
           </div>
-          <img className="daisy-accent" src="/daisy.png" alt="" aria-hidden="true" />
         </div>
       </section>
 
