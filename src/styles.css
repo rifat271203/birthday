@@ -53,6 +53,21 @@ body,
   cursor: pointer;
 }
 
+.breeze-canvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+  z-index: 6;
+  opacity: 0;
+  transition: opacity 1.4s ease 0.4s;
+}
+
+.breeze-canvas.visible {
+  opacity: 1;
+}
+
 /* Subtle bottom vignette blending visual pane into code pane */
 .visual-fade {
   position: absolute;

@@ -1,5 +1,6 @@
 import React, { useCallback, useEffect, useRef, useState } from 'react';
 import RoseCanvas, { LETTER_LINES, TIMELINE } from './RoseCanvas';
+import PetalBreeze from './PetalBreeze';
 import { CODE_LINES, CUE_LINES } from './codeLines';
 import { ambientAudio } from './sound';
 
@@ -130,6 +131,8 @@ export default function App() {
             <img src="/niyoti.jpg" alt="Niyoti Apu" />
           </div>
         </div>
+
+        <PetalBreeze active={showcase} />
 
         <div className={`rose-caption ${showcase ? 'visible' : ''}`}>
           flower code borrowed from the internet. cringe, i know, but i managed it in 10 minutes.
