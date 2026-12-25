@@ -109,8 +109,8 @@ body,
 }
 
 .daisy-hero {
-  height: clamp(340px, 74vh, 680px);
-  width: clamp(240px, 38vw, 480px);
+  height: clamp(380px, 86vh, 780px);
+  width: clamp(260px, 42vw, 540px);
   display: block;
   pointer-events: none;
   user-select: none;
@@ -643,9 +643,13 @@ body,
   }
 
   .daisy-hero {
-    height: clamp(230px, 46vh, 340px);
-    width: 46vw;
-    max-width: 230px;
+    height: clamp(260px, 56vh, 420px);
+    width: 56vw;
+    max-width: 300px;
+  }
+
+  .daisy-photo .photo-frame {
+    width: 38vw;
   }
 
   .note-section {
