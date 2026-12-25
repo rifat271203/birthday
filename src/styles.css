@@ -524,17 +524,18 @@ body,
 
   .final-letter {
     flex-direction: column;
+    justify-content: flex-start;
     gap: 8px;
-    padding: 8px 10px calc(44px + env(safe-area-inset-bottom, 0px));
+    padding: 10px 10px calc(48px + env(safe-area-inset-bottom, 0px));
     overflow-y: auto;
   }
 
   .final-pair {
-    gap: 10px;
+    gap: 12px;
   }
 
   .photo-frame-sm {
-    width: 82px;
+    width: 78px;
     padding: 3px;
   }
 
@@ -544,7 +545,7 @@ body,
   }
 
   .daisy-accent {
-    height: 92px;
+    height: 88px;
   }
 
   .final-letter-tag {
