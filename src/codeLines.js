@@ -6,6 +6,8 @@ const LINES = [
   "last year er code ta harie felechi,",
   "oita better chilo.",
   "Abar o happy 42nd birthday.",
+  "Hope your next year is even brighter,",
+  "and just as beautiful as you.",
 ];
 
 function rose(x, theta) {

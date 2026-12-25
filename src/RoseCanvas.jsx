@@ -132,14 +132,16 @@ export const LETTER_LINES = [
   { text: 'Xm shesh a trt diyen,', accent: false },
   { text: 'last year er code ta harie felechi,', accent: false },
   { text: 'oita better chilo.', accent: false },
-  { text: 'Abar o happy 42nd birthday.', accent: true },
+  { text: 'Abar o happy 42nd birthday.', accent: false },
+  { text: 'Hope your next year is even brighter,', accent: true },
+  { text: 'and just as beautiful as you.', accent: true },
 ];
 
 const T = {
   split: [0, 0.8],
   flap: [0.45, 1.15],
   rise: [1.15, 2.0],
-  type: [2.1, 5.6],
+  type: [2.1, 5.9],
   dissolve: 6.4,
   sweep: 1.1,
   formed: 10.2,
