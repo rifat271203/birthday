@@ -627,14 +627,16 @@ body,
   }
 
   .daisy-section {
-    min-height: 78dvh;
-    gap: 14px;
-    padding: 40px 14px;
+    flex-direction: column;
+    min-height: 86dvh;
+    gap: 24px;
+    padding: 36px 16px 44px;
   }
 
   .daisy-hero {
-    height: clamp(200px, 44vh, 320px);
-    max-width: 44vw;
+    height: clamp(230px, 44vh, 340px);
+    width: clamp(160px, 56vw, 260px);
+    max-width: 72vw;
   }
 
   .note-section {
