@@ -110,13 +110,10 @@ body,
 
 .daisy-hero {
   height: clamp(280px, 58vh, 520px);
-  width: auto;
-  max-width: 44vw;
-  object-fit: contain;
+  width: clamp(180px, 34vw, 340px);
+  display: block;
   pointer-events: none;
   user-select: none;
-  transform-origin: 50% 88%;
-  animation: daisySway 6s ease-in-out infinite;
 }
 
 /* Section 3: Final birthday note card */

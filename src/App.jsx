@@ -1,5 +1,6 @@
 import React, { useCallback, useEffect, useRef, useState } from 'react';
 import RoseCanvas, { LETTER_LINES, TIMELINE } from './RoseCanvas';
+import DaisyCanvas from './DaisyCanvas';
 import PetalBreeze from './PetalBreeze';
 import { CODE_LINES, CUE_LINES } from './codeLines';
 import { ambientAudio } from './sound';
@@ -199,7 +200,7 @@ export default function App() {
         <>
           <section ref={daisyRef} className={`daisy-section ${daisyVisible ? 'visible' : ''}`}>
             <div className="daisy-stage">
-              <img className="daisy-hero" src="/daisy.png" alt="Daisy bouquet" />
+              <DaisyCanvas active={daisyVisible} />
             </div>
             <div className="daisy-photo">
               <div className="photo-frame">
