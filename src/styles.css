@@ -109,8 +109,8 @@ body,
 }
 
 .daisy-hero {
-  height: clamp(280px, 58vh, 520px);
-  width: clamp(180px, 34vw, 340px);
+  height: clamp(340px, 74vh, 680px);
+  width: clamp(240px, 38vw, 480px);
   display: block;
   pointer-events: none;
   user-select: none;

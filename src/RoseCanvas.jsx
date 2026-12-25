@@ -547,6 +547,14 @@ export default function RoseCanvas({ startTime, onOpen, onTick }) {
     const sx = new Float32Array(1);
     let screen = { x: sx, y: sx, z: sx, s: sx };
 
+    // Keep the peony bouquet within ~80% of the canvas height on tall/wide screens.
+    const peonyPlacement = (h, R, cx, baseY) => {
+      const bR = Math.min(R * 0.96, (h * 0.8) / 4.6);
+      const H = bR * 4.6;
+      const bcy = Math.min(baseY + R * 0.06, h * 0.07 + H * 0.56);
+      return { bcx: cx, bcy, bR };
+    };
+
     const projectAll = (w, h, time, shift, peony) => {
       const n = targets.count;
       if (screen.x.length !== n) {
@@ -560,7 +568,8 @@ export default function RoseCanvas({ startTime, onOpen, onTick }) {
       const baseY = h * (mobile ? 0.44 : 0.42);
       if (peony) {
         // particles fly to the exact pixels of the peony image (same rect the image is drawn in)
-        const rect = bouquetRect(cx, baseY + R * 0.06, R * 0.96);
+        const { bcx, bcy, bR } = peonyPlacement(h, R, cx, baseY);
+        const rect = bouquetRect(bcx, bcy, bR);
         for (let i = 0; i < n; i++) {
           screen.x[i] = rect.x + peony.u[i] * rect.W;
           screen.y[i] = rect.y + peony.v[i] * rect.H;
@@ -736,7 +745,8 @@ export default function RoseCanvas({ startTime, onOpen, onTick }) {
         ctx.globalAlpha = 1;
 
         if (solid > 0) {
-          drawGlowingBouquet(ctx, cx, baseY + R * 0.06, R * 0.96, time, solid);
+          const { bcx, bcy, bR } = peonyPlacement(h, R, cx, baseY);
+          drawGlowingBouquet(ctx, bcx, bcy, bR, time, solid);
         }
       }
 
